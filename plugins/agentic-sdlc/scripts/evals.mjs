@@ -43,6 +43,7 @@ const TEST_EXTS = new Set([
   '.cs',                                          // xUnit
   '.ts', '.tsx', '.js', '.jsx', '.mts', '.cts',   // Vitest
   '.c', '.h', '.cpp', '.hpp', '.cc',              // Unity (ESP-IDF)
+  '.sh',                                          // bash host tests: run_test "[STORY-…/AC-n] …" fn
 ]);
 
 function die(msg) {
@@ -186,6 +187,10 @@ function extractTags(file) {
     for (const m of line.matchAll(
       /(?:\bit|\btest|\bdescribe|\bTEST_CASE)\s*(?:\.\w+)?\s*\(\s*[`'"]\s*\[([^\]]+)\]\s*([^`'"]*)/g
     )) {
+      push(m[1], idx, m[2].trim());
+    }
+    // bash host tests: run_test "[STORY-003/AC-1] …" fn  (also run_idf_test)
+    for (const m of line.matchAll(/\brun_(?:idf_)?test\s+["']\s*\[([^\]]+)\]\s*([^"']*)/g)) {
       push(m[1], idx, m[2].trim());
     }
   });
