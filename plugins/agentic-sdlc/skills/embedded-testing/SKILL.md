@@ -85,6 +85,13 @@ files) even though the tests genuinely ran and passed. Always use the binary's
 own exit code — 0 (all tests passed) or the failure count (nonzero) — never a
 forced kill, to judge PASS/FAIL.
 
+Likewise, never background the test binary and poll for it to finish — do not launch it with
+`run_in_background`/`&`/`nohup` and then wait on a `pgrep`/sleep loop or a scratch-file flag. If
+the agent reports done and stops, that loop keeps polling forever (a `pgrep -f <binary>` pattern
+matches the loop's own command line, and a deleted scratch file never reappears), leaving an
+orphaned shell running for hours. Run the binary as a single blocking foreground call and read its
+exit code directly.
+
 ## Coverage
 
 Host-target builds can be compiled with `--coverage` (gcov instrumentation); see

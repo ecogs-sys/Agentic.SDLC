@@ -114,3 +114,9 @@ Tests exercise the **application's runtime behavior** through its own types. The
   never full stack traces.
 - **Cap the inner fix loop at 3.** Stop after 3 consecutive failed fix attempts on the same
   persistent error and report the (truncated) logs to the orchestrator.
+- **Never background a test run and poll for it to finish.** Do not launch `dotnet test` with
+  `run_in_background`/`&`/`nohup` and then wait on a `pgrep`/sleep loop or a scratch-file flag —
+  if the agent reports done and stops, that loop keeps polling forever (a `pgrep -f dotnet test`
+  pattern matches the loop's own command line, and a deleted scratch file never reappears),
+  leaving an orphaned shell running for hours. Run the test command as a single blocking
+  foreground call and let `--blame-hang-timeout` bound it instead.

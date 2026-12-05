@@ -2,6 +2,23 @@
 
 All notable changes to the agentic-sdlc plugin are documented here.
 
+## [1.6.4] - 2026-12-05
+
+**Test subagents could background a test run and poll for it to finish, leaving the
+polling shell orphaned.** Reported from a live run: a test reviewer launched a test
+suite in the background and waited on a `pgrep`/scratch-file polling loop; the agent
+reported done and stopped, but the loop's match pattern (or a deleted scratch file)
+meant it never exited, leaving the shell running for hours.
+
+### Fixed
+
+- **dotnet-testing, react-testing, embedded-testing skills now explicitly prohibit
+  backgrounding a test run.** Each test-execution section states the test command (or
+  the host-target binary, for embedded) must run as a single blocking foreground call
+  — never via `run_in_background`/`&`/`nohup` with a `pgrep`/sleep/scratch-file wait
+  loop — since a `pgrep -f <command>` pattern matches the loop's own command line and
+  a deleted scratch file never reappears, so the loop never terminates.
+
 ## [1.6.3] - 2026-11-03
 
 **Acceptance criteria were being silently dropped from the eval manifest.** Found in a
